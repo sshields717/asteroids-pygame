@@ -2,6 +2,8 @@ import pygame
 from constants import *
 from logger import log_state
 from player import *
+from asteroid import *
+from asteroidfield import *
 
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
@@ -12,19 +14,32 @@ def main():
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
 
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable,)
+
+    af = AsteroidField()
+
     player = Player(x = SCREEN_WIDTH / 2, y = SCREEN_HEIGHT /2)
 
     while True:
         log_state()
         screen.fill("black")
-        player.draw(screen)
+        for each in drawable:
+            each.draw(screen)
         pygame.display.flip()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
         val = clock.tick(60)
         dt = val / 1000
-        print(clock)
+        updatable.update(dt)
+
+        
         
       #  for event in pygame.event.get():
       #      pass    
